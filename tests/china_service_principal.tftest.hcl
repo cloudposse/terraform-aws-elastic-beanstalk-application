@@ -26,7 +26,7 @@ run "commercial_partition_uses_standard_principal" {
   }
 
   assert {
-    condition     = contains(one(data.aws_iam_policy_document.service[0].statement[0].principals).identifiers, "elasticbeanstalk.amazonaws.com")
+    condition     = toset(one(data.aws_iam_policy_document.service[0].statement[0].principals).identifiers) == toset(["elasticbeanstalk.amazonaws.com"])
     error_message = "Commercial partition must use elasticbeanstalk.amazonaws.com service principal"
   }
 }
@@ -43,7 +43,7 @@ run "china_partition_uses_cn_principal" {
   }
 
   assert {
-    condition     = contains(one(data.aws_iam_policy_document.service[0].statement[0].principals).identifiers, "elasticbeanstalk.amazonaws.com.cn")
+    condition     = toset(one(data.aws_iam_policy_document.service[0].statement[0].principals).identifiers) == toset(["elasticbeanstalk.amazonaws.com.cn"])
     error_message = "China partition must use elasticbeanstalk.amazonaws.com.cn service principal"
   }
 }
@@ -60,7 +60,33 @@ run "govcloud_partition_uses_standard_principal" {
   }
 
   assert {
-    condition     = contains(one(data.aws_iam_policy_document.service[0].statement[0].principals).identifiers, "elasticbeanstalk.amazonaws.com")
+    condition     = toset(one(data.aws_iam_policy_document.service[0].statement[0].principals).identifiers) == toset(["elasticbeanstalk.amazonaws.com"])
     error_message = "GovCloud partition must use elasticbeanstalk.amazonaws.com service principal"
+  }
+}
+
+run "without_lifecycle_service_role_plans_cleanly" {
+  command = plan
+
+  variables {
+    create_lifecycle_service_role = false
+  }
+
+  assert {
+    condition     = length(data.aws_iam_policy_document.service) == 0
+    error_message = "Service role trust policy document must not be created when create_lifecycle_service_role is false"
+  }
+}
+
+run "disabled_module_plans_cleanly" {
+  command = plan
+
+  variables {
+    enabled = false
+  }
+
+  assert {
+    condition     = length(data.aws_iam_policy_document.service) == 0
+    error_message = "Service role trust policy document must not be created when module is disabled"
   }
 }
