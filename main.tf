@@ -42,7 +42,7 @@ data "aws_iam_policy_document" "service" {
 
     principals {
       type        = "Service"
-      identifiers = ["elasticbeanstalk.amazonaws.com"]
+      identifiers = [local.partition == "aws-cn" ? "elasticbeanstalk.amazonaws.com.cn" : "elasticbeanstalk.amazonaws.com"]
     }
 
     effect = "Allow"
