@@ -42,6 +42,6 @@ variable "appversion_lifecycle_service_role_name_suffix" {
 
 variable "prefer_legacy_service_policy" {
   type        = bool
-  default     = true
+  default     = false
   description = "Whether to use AWSElasticBeanstalkService (deprecated) or AWSElasticBeanstalkManagedUpdatesCustomerRolePolicy policy"
 }
