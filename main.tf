@@ -6,6 +6,7 @@ locals {
   tags                                  = { for t in keys(module.this.tags) : t => module.this.tags[t] if t != "Name" && t != "Namespace" }
   enabled                               = module.this.enabled
   partition                             = join("", data.aws_partition.current[*].partition)
+  create_appversion_lifecycle           = var.create_lifecycle_service_role || var.appversion_lifecycle_service_role_arn != "" ? ["true"] : []
   appversion_lifecycle_service_role_arn = var.create_lifecycle_service_role ? join("", aws_iam_role.default[*].arn) : var.appversion_lifecycle_service_role_arn
   appversion_lifecycle_max_age_in_days  = var.appversion_lifecycle_max_count == 200 ? var.appversion_lifecycle_max_age_in_days : null
   appversion_lifecycle_max_count        = local.appversion_lifecycle_max_age_in_days != null ? null : var.appversion_lifecycle_max_count
@@ -22,7 +23,7 @@ resource "aws_elastic_beanstalk_application" "default" {
   tags        = local.tags
 
   dynamic "appversion_lifecycle" {
-    for_each = var.create_lifecycle_service_role || var.appversion_lifecycle_service_role_arn != "" ? ["true"] : []
+    for_each = local.create_appversion_lifecycle
     content {
       service_role          = local.appversion_lifecycle_service_role_arn
       max_count             = local.appversion_lifecycle_max_count
